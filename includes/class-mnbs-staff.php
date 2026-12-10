@@ -6,10 +6,45 @@ class MNBS_Staff {
     private $caps = array('mnbs_access_panel','mnbs_manage_orders','mnbs_customer_support','mnbs_view_sales','mnbs_pack_dispatch','mnbs_view_finance','mnbs_manage_staff');
     public static function instance() { if (null === self::$instance) self::$instance = new self(); return self::$instance; }
     public static function install() {
-        global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $t=$wpdb->prefix.'mnbs_staff_activity'; $charset=$wpdb->get_charset_collate();
-        $tickets=$wpdb->prefix.'mnbs_support_tickets';
-        dbDelta("CREATE TABLE $tickets (id bigint(20) unsigned NOT NULL AUTO_INCREMENT,customer_name varchar(190) NOT NULL DEFAULT '',email varchar(190) NOT NULL DEFAULT '',phone varchar(40) NOT NULL DEFAULT '',subject varchar(255) NOT NULL, message longtext NOT NULL, status varchar(20) NOT NULL DEFAULT 'open', priority varchar(12) NOT NULL DEFAULT 'normal', assigned_user bigint(20) unsigned NOT NULL DEFAULT 0, created_by bigint(20) unsigned NOT NULL DEFAULT 0, created_at datetime NOT NULL, updated_at datetime NOT NULL, PRIMARY KEY (id), KEY status (status), KEY assigned_user (assigned_user), KEY created_at (created_at)) $charset;");
-        dbDelta("CREATE TABLE $t (id bigint(20) unsigned NOT NULL AUTO_INCREMENT,user_id bigint(20) unsigned NOT NULL DEFAULT 0,action varchar(80) NOT NULL,object_type varchar(40) NOT NULL DEFAULT '',object_id bigint(20) unsigned NOT NULL DEFAULT 0,details text NULL,ip_hash char(64) NOT NULL DEFAULT '',created_at datetime NOT NULL,PRIMARY KEY  (id),KEY user_id (user_id),KEY action (action),KEY created_at (created_at)) $charset;");
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $activity = $wpdb->prefix . 'mnbs_staff_activity';
+        $tickets = $wpdb->prefix . 'mnbs_support_tickets';
+        $charset = $wpdb->get_charset_collate();
+        $tickets_sql = "CREATE TABLE $tickets (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            customer_name varchar(190) NOT NULL DEFAULT '',
+            email varchar(190) NOT NULL DEFAULT '',
+            phone varchar(40) NOT NULL DEFAULT '',
+            subject varchar(255) NOT NULL,
+            message longtext NOT NULL,
+            status varchar(20) NOT NULL DEFAULT 'open',
+            priority varchar(12) NOT NULL DEFAULT 'normal',
+            assigned_user bigint(20) unsigned NOT NULL DEFAULT 0,
+            created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+            created_at datetime NOT NULL,
+            updated_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY status (status),
+            KEY assigned_user (assigned_user),
+            KEY created_at (created_at)
+        ) $charset;";
+        $activity_sql = "CREATE TABLE $activity (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            action varchar(80) NOT NULL,
+            object_type varchar(40) NOT NULL DEFAULT '',
+            object_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            details text NULL,
+            ip_hash char(64) NOT NULL DEFAULT '',
+            created_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY user_id (user_id),
+            KEY action (action),
+            KEY created_at (created_at)
+        ) $charset;";
+        dbDelta($tickets_sql);
+        dbDelta($activity_sql);
         self::register_roles();
     }
     public static function register_roles() {
