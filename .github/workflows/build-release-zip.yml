@@ -1,10 +1,8 @@
-name: Build and attach WordPress update ZIP
+name: Build and publish MN Business Suite update
 
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
 
 permissions:
   contents: write
@@ -15,6 +13,20 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Read plugin version
+        id: plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^ *\* Version: \([0-9][0-9.]*\).*$/\1/p' mn-business-suite.php | head -n1)"
+          if [[ -z "$VERSION" ]]; then
+            echo "Could not read plugin version from mn-business-suite.php"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building MN Business Suite $VERSION"
 
       - name: Validate PHP syntax
         shell: bash
@@ -37,14 +49,23 @@ jobs:
       - name: Save installable ZIP artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mn-business-suite-v1.0.2
+          name: mn-business-suite-v${{ steps.plugin.outputs.version }}
           path: dist/mn-business-suite.zip
           if-no-files-found: error
           retention-days: 14
 
-      - name: Attach ZIP to published GitHub Release
-        if: github.event_name == 'release'
+      - name: Publish GitHub Release for this plugin version
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG_NAME" dist/mn-business-suite.zip --clobber
+          TAG_NAME: ${{ steps.plugin.outputs.tag }}
+          VERSION: ${{ steps.plugin.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME already exists; no release asset was overwritten."
+          else
+            gh release create "$TAG_NAME" dist/mn-business-suite.zip \
+              --title "MN Business Suite $TAG_NAME" \
+              --generate-notes
+          fi
