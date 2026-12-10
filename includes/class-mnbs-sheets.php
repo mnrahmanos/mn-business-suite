@@ -4,7 +4,26 @@ if (!defined('ABSPATH')) exit;
 class MNBS_Sheets {
     private static $instance=null; private $option='mnbs_sheets_settings';
     public static function instance(){if(null===self::$instance)self::$instance=new self();return self::$instance;}
-    public static function install(){global $wpdb;require_once ABSPATH.'wp-admin/includes/upgrade.php';$t=$wpdb->prefix.'mnbs_sheets_log';$c=$wpdb->get_charset_collate();dbDelta("CREATE TABLE $t (id bigint(20) unsigned NOT NULL AUTO_INCREMENT, action varchar(40) NOT NULL, object_type varchar(30) NOT NULL DEFAULT '', object_id bigint(20) unsigned NOT NULL DEFAULT 0, status varchar(20) NOT NULL DEFAULT 'success', message text NULL, created_at datetime NOT NULL, PRIMARY KEY (id), KEY action (action), KEY status (status), KEY created_at (created_at)) $c;");}
+    public static function install() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $table = $wpdb->prefix . 'mnbs_sheets_log';
+        $charset = $wpdb->get_charset_collate();
+        $sql = "CREATE TABLE $table (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            action varchar(40) NOT NULL,
+            object_type varchar(30) NOT NULL DEFAULT '',
+            object_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            status varchar(20) NOT NULL DEFAULT 'success',
+            message text NULL,
+            created_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY action (action),
+            KEY status (status),
+            KEY created_at (created_at)
+        ) $charset;";
+        dbDelta($sql);
+    }
     private function __construct(){add_action('admin_menu',array($this,'menu'),99);add_action('admin_post_mnbs_sheets_save',array($this,'save'));add_action('admin_post_mnbs_sheets_connect',array($this,'connect'));add_action('admin_post_mnbs_sheets_oauth',array($this,'oauth'));add_action('admin_post_mnbs_sheets_disconnect',array($this,'disconnect'));add_action('admin_post_mnbs_sheets_sync',array($this,'manual_sync'));add_action('admin_post_mnbs_sheets_csv',array($this,'csv_export'));add_action('admin_post_mnbs_sheets_import',array($this,'csv_import'));add_action('woocommerce_new_order',array($this,'queue_order'),20,1);add_action('woocommerce_order_status_changed',array($this,'queue_order'),20,1);add_action('mnbs_sheets_process_queue',array($this,'process_queue'));if(!wp_next_scheduled('mnbs_sheets_process_queue'))wp_schedule_event(time()+120,'hourly','mnbs_sheets_process_queue');}
     /** Encrypt newly saved OAuth secrets at rest; transparently read legacy plaintext values. */
     private function protect_secret($value){
