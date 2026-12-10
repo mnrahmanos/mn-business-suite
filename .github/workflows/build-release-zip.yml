@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            echo "Release $TAG_NAME already exists; no release asset was overwritten."
+            gh release upload "$TAG_NAME" dist/mn-business-suite.zip --clobber
           else
             gh release create "$TAG_NAME" dist/mn-business-suite.zip \
               --title "MN Business Suite $TAG_NAME" \
