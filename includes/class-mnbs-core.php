@@ -242,7 +242,7 @@ class MNBS_Core {
             'mnbs-dashboard',
             array($this, 'render_dashboard'),
             'dashicons-chart-area',
-            woocommerce_exists() ? 56 : 81
+            class_exists('WooCommerce') ? 56 : 81
         );
         add_submenu_page('mnbs-dashboard', $dashboard, $dashboard, 'manage_woocommerce', 'mnbs-dashboard', array($this, 'render_dashboard'));
         add_submenu_page('mnbs-dashboard', $orders, $orders, 'manage_woocommerce', 'mnbs-orders', array($this, 'render_orders'));
