@@ -46,8 +46,13 @@ class MNBS_Updater {
         $asset_url = '';
         $asset_name = 'mn-business-suite.zip';
         if (!empty($body['assets']) && is_array($body['assets'])) {
+            // Prefer the stable updater filename; also accept versioned MN Business Suite ZIP assets.
             foreach ($body['assets'] as $asset) {
-                if (!empty($asset['name']) && $asset['name'] === $asset_name && !empty($asset['browser_download_url'])) {
+                if (empty($asset['name']) || empty($asset['browser_download_url'])) continue;
+                $name = (string) $asset['name'];
+                $is_standard = ($name === $asset_name);
+                $is_versioned_mnbs = (bool) preg_match('/^MN-Business-Suite-.*\\.zip$/i', $name);
+                if ($is_standard || $is_versioned_mnbs) {
                     $asset_url = esc_url_raw($asset['browser_download_url']);
                     break;
                 }
@@ -63,7 +68,7 @@ class MNBS_Updater {
             'published_at' => isset($body['published_at']) ? sanitize_text_field($body['published_at']) : ''
         );
         if (!$release['version'] || !$release['package']) {
-            return new WP_Error('mnbs_update_asset', sprintf(__('Latest GitHub Release must have a version tag and a ZIP asset named %s.', 'mn-business-suite'), $asset_name));
+            return new WP_Error('mnbs_update_asset', sprintf(__('Latest GitHub Release must have a version tag and a compatible MN Business Suite ZIP asset.', 'mn-business-suite')));
         }
         set_transient(self::CACHE_KEY, $release, 6 * HOUR_IN_SECONDS);
         return $release;
