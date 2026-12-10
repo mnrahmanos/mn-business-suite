@@ -43,7 +43,12 @@ class MNBS_Ads {
             cogs decimal(18,2) NOT NULL DEFAULT 0,
             currency varchar(10) NOT NULL DEFAULT '',
             created_at datetime NOT NULL,
-            PRIMARY KEY  (id), UNIQUE KEY event_id (event_id), KEY event_name (event_name), KEY order_id (order_id), KEY campaign (campaign), KEY created_at (created_at)
+            PRIMARY KEY  (id),
+            UNIQUE KEY event_id (event_id),
+            KEY event_name (event_name),
+            KEY order_id (order_id),
+            KEY campaign (campaign),
+            KEY created_at (created_at)
         ) $charset;");
         dbDelta("CREATE TABLE $spend (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -54,7 +59,10 @@ class MNBS_Ads {
             currency varchar(10) NOT NULL DEFAULT '',
             reference varchar(190) NOT NULL DEFAULT '',
             created_at datetime NOT NULL,
-            PRIMARY KEY  (id), KEY spend_date (spend_date), KEY campaign (campaign), KEY platform (platform)
+            PRIMARY KEY  (id),
+            KEY spend_date (spend_date),
+            KEY campaign (campaign),
+            KEY platform (platform)
         ) $charset;");
     }
     public function settings() {
