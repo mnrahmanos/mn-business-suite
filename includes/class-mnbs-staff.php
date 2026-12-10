@@ -72,8 +72,13 @@ class MNBS_Staff {
         add_submenu_page('mnbs-dashboard','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));
     }
     public function clean_module_menus(){
-        $pages=array('mnbs-dashboard','mnbs-orders','mnbs-customers','mnbs-abandoned','mnbs-settings','mnbs-ads','mnbs-landing-analytics','mnbs-courier','mnbs-sms','mnbs-crm','mnbs-fraud','mnbs-offers','mnbs-reports','mnbs-security','mnbs-integrations-hub','mnbs-sheets');
-        foreach($pages as $page)remove_submenu_page('mnbs-dashboard',$page);
+        // Keep module pages registered with WordPress so direct admin.php?page=... links work.
+        // Hide only their sidebar entries; Seller Panel and Panel Users remain visible.
+        add_action('admin_head',array($this,'hide_module_menu_items'));
+    }
+    public function hide_module_menu_items(){
+        if(!current_user_can('manage_woocommerce')&&!current_user_can('mnbs_access_panel'))return;
+        echo '<script>(function(){var root=document.querySelector("#toplevel_page_mnbs-dashboard .wp-submenu");if(!root)return;root.querySelectorAll("li").forEach(function(item){var link=item.querySelector("a");if(!link)return;var href=link.getAttribute("href")||"";if(href.indexOf("page=mnbs-staff")===-1&&href.indexOf("page=mnbs-panel-users")===-1){item.style.display="none";}});})();</script>';
     }
 
     public function redirect_to_front_panel(){
