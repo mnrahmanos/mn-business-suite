@@ -72,13 +72,17 @@ class MNBS_Staff {
         add_submenu_page('mnbs-dashboard','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));
     }
     public function clean_module_menus(){
-        // Keep module pages registered with WordPress so direct admin.php?page=... links work.
-        // Hide only their sidebar entries; Seller Panel and Panel Users remain visible.
+        // Keep every module page registered; visually group its existing menu item beneath Seller Panel.
         add_action('admin_head',array($this,'hide_module_menu_items'));
     }
     public function hide_module_menu_items(){
         if(!current_user_can('manage_woocommerce')&&!current_user_can('mnbs_access_panel'))return;
-        echo '<script>(function(){var root=document.querySelector("#toplevel_page_mnbs-dashboard .wp-submenu");if(!root)return;root.querySelectorAll("li").forEach(function(item){var link=item.querySelector("a");if(!link)return;var href=link.getAttribute("href")||"";if(href.indexOf("page=mnbs-staff")===-1&&href.indexOf("page=mnbs-panel-users")===-1){item.style.display="none";}});})();</script>';
+        echo '<style>
+        #toplevel_page_mnbs-dashboard .mnbs-seller-nested{display:block!important;position:static!important;left:auto!important;top:auto!important;min-width:0!important;margin:0 0 0 12px!important;padding:0 0 0 8px!important;border-left:1px solid #3c434a;box-shadow:none!important;background:transparent!important}
+        #toplevel_page_mnbs-dashboard .mnbs-seller-nested li{display:block!important}
+        #toplevel_page_mnbs-dashboard .mnbs-seller-nested a{padding-left:12px!important;white-space:normal!important}
+        #toplevel_page_mnbs-dashboard .mnbs-seller-parent>a{font-weight:600}
+        </style><script>(function(){var root=document.querySelector("#toplevel_page_mnbs-dashboard .wp-submenu");if(!root||root.dataset.mnbsOrganized==="1")return;var items=Array.from(root.children);var seller=items.find(function(li){var a=li.querySelector(":scope > a");return a&&(a.getAttribute("href")||"").indexOf("page=mnbs-staff")!==-1;});var users=items.find(function(li){var a=li.querySelector(":scope > a");return a&&(a.getAttribute("href")||"").indexOf("page=mnbs-panel-users")!==-1;});if(!seller||!users)return;var nested=document.createElement("ul");nested.className="wp-submenu mnbs-seller-nested";items.forEach(function(li){if(li===seller||li===users)return;nested.appendChild(li);});seller.classList.add("mnbs-seller-parent","wp-has-submenu");seller.appendChild(nested);root.dataset.mnbsOrganized="1";})();</script>';
     }
 
     public function redirect_to_front_panel(){
