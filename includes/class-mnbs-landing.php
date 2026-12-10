@@ -30,8 +30,25 @@ class MNBS_Landing {
         echo '<div class="notice notice-warning"><p><strong>MN Business Suite:</strong> Landing Page Builder requires WooCommerce to be active. Product selection, pricing and checkout actions are unavailable until WooCommerce is enabled.</p></div>';
     }
     public static function install() {
-        global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $table = $wpdb->prefix . 'mnbs_landing_stats'; $charset = $wpdb->get_charset_collate();
-        dbDelta("CREATE TABLE $table (id bigint(20) unsigned NOT NULL AUTO_INCREMENT, landing_id bigint(20) unsigned NOT NULL, order_id bigint(20) unsigned NOT NULL DEFAULT 0, event_type varchar(20) NOT NULL, event_date date NOT NULL, session_hash char(64) NOT NULL DEFAULT '', created_at datetime NOT NULL, PRIMARY KEY (id), KEY landing_id (landing_id), KEY event_type (event_type), KEY event_date (event_date), KEY order_id (order_id)) $charset;");
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $table = $wpdb->prefix . 'mnbs_landing_stats';
+        $charset = $wpdb->get_charset_collate();
+        $sql = "CREATE TABLE $table (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            landing_id bigint(20) unsigned NOT NULL,
+            order_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            event_type varchar(20) NOT NULL,
+            event_date date NOT NULL,
+            session_hash char(64) NOT NULL DEFAULT '',
+            created_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY landing_id (landing_id),
+            KEY event_type (event_type),
+            KEY event_date (event_date),
+            KEY order_id (order_id)
+        ) $charset;";
+        dbDelta($sql);
     }
     public function register_type() {
         register_post_type('mnbs_landing', array('labels'=>array('name'=>'Landing Pages','singular_name'=>'Landing Page','add_new_item'=>'Create Landing Page','edit_item'=>'Edit Landing Page'), 'public'=>true,'show_ui'=>true,'show_in_menu'=>'mnbs-dashboard','menu_icon'=>'dashicons-layout','supports'=>array('title','thumbnail'),'has_archive'=>false,'rewrite'=>array('slug'=>'landing')));
