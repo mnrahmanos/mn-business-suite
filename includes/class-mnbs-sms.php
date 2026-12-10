@@ -46,7 +46,13 @@ class MNBS_SMS {
             attempts smallint(5) unsigned NOT NULL DEFAULT 1,
             created_at datetime NOT NULL,
             PRIMARY KEY  (id),
-            KEY phone (phone), KEY event_type (event_type), KEY order_id (order_id), KEY status (status), KEY gateway_message_id (gateway_message_id), KEY delivery_status (delivery_status), KEY created_at (created_at)
+            KEY phone (phone),
+            KEY event_type (event_type),
+            KEY order_id (order_id),
+            KEY status (status),
+            KEY gateway_message_id (gateway_message_id),
+            KEY delivery_status (delivery_status),
+            KEY created_at (created_at)
         ) $charset;";
         dbDelta($sql);
     }
