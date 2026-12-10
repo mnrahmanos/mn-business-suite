@@ -67,7 +67,9 @@ register_deactivation_hook(__FILE__, function () {
 });
 
 add_action('plugins_loaded', function () {
-    if (get_option('mnbs_db_version') !== MNBS_VERSION) {
+    // Do not retry a failed schema install on every frontend request.
+    // Admins can explicitly rerun the scoped schema check from Security & Backup.
+    if (get_option('mnbs_db_version') !== MNBS_VERSION && !get_option('mnbs_install_errors')) {
         MNBS_Installer::activate();
     }
     MNBS_Core::instance();
