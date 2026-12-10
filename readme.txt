@@ -3,7 +3,7 @@ Contributors: mn-business-suite
 Tags: woocommerce, business-management, checkout-recovery, fraud-protection, courier, sms, otp
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 
 Complete Business Management for WooCommerce.
 
@@ -25,6 +25,10 @@ Complete Business Management for WooCommerce.
 = Version 1.0.5 =
 * Fixed GitHub release updates being missed by WordPress after its update transient was saved.
 * Applies the MN Business Suite update offer when WordPress reads or sets the plugin update transient.
+
+= Version 1.0.6 =
+* Fixed missing MN Business Suite admin pages by keeping submenu page registrations intact while hiding their sidebar entries.
+* Preserved Seller Panel and Panel Users as the visible MN Business Suite submenu items.
 
 == Description ==
 Includes dashboard, order management, customer management, consent-based incomplete checkout recovery, fraud checks, courier automation workspace, Steadfast API adapter and SMS Confirmation & OTP module.
