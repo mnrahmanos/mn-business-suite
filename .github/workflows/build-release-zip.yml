@@ -1,0 +1,34 @@
+name: Build and attach WordPress update ZIP
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out released source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Build installable plugin ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/package/mn-business-suite
+          cp mn-business-suite.php readme.txt dist/package/mn-business-suite/
+          cp -R assets docs includes integrations dist/package/mn-business-suite/
+          cd dist/package
+          zip -qr ../mn-business-suite.zip mn-business-suite
+          unzip -l ../mn-business-suite.zip
+
+      - name: Attach ZIP to this GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG_NAME" dist/mn-business-suite.zip --clobber
