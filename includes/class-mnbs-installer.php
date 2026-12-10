@@ -2,68 +2,8 @@
 if (!defined('ABSPATH')) exit;
 
 class MNBS_Installer {
-    /** Preserve legacy MN Business Management data while moving to MN Business Suite identifiers. */
-    private static function migrate_legacy_data() {
-        global $wpdb;
-        if (get_option('mnbs_legacy_migration_done') === '1') return;
-
-        $legacy_tables = array('abandoned', 'ads_events', 'ads_spend', 'expenses', 'fraud_blacklist', 'fraud_checks', 'landing_stats', 'parcels', 'security_log', 'sessions', 'sheets_log', 'sms_logs', 'staff_activity', 'support_tickets');
-        $collisions = array();
-        $migration_errors = array();
-
-        foreach ($legacy_tables as $suffix) {
-            $old = $wpdb->prefix . 'mnbm_' . $suffix;
-            $new = $wpdb->prefix . 'mnbs_' . $suffix;
-            $old_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($old)));
-            if ($old_exists !== $old) continue;
-            $new_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($new)));
-
-            if ($new_exists === $new) {
-                $old_columns = $wpdb->get_col("SHOW COLUMNS FROM `{$old}`", 0);
-                $new_columns = $wpdb->get_col("SHOW COLUMNS FROM `{$new}`", 0);
-                if ($old_columns && $old_columns === $new_columns) {
-                    if ($wpdb->query("INSERT IGNORE INTO `{$new}` SELECT * FROM `{$old}`") === false) $migration_errors[] = $suffix;
-                } else {
-                    // Keep both tables untouched and flag for administrator review.
-                    $collisions[] = $suffix;
-                }
-                continue;
-            }
-
-            if ($wpdb->query("RENAME TABLE `{$old}` TO `{$new}`") === false) $migration_errors[] = $suffix;
-        }
-
-        // Copy legacy options without deleting or overwriting either namespace.
-        $wpdb->query(
-            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload)
-             SELECT REPLACE(option_name, 'mnbm_', 'mnbs_'), option_value, autoload
-             FROM {$wpdb->options} WHERE option_name LIKE 'mnbm\\_%'"
-        );
-
-        // Copy WooCommerce post metadata (including COGS and attribution keys); retain old keys.
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->postmeta))) === $wpdb->postmeta) {
-            $wpdb->query(
-                "INSERT IGNORE INTO {$wpdb->postmeta} (post_id, meta_key, meta_value)
-                 SELECT post_id, REPLACE(meta_key, '_mnbm_', '_mnbs_'), meta_value
-                 FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_mnbm\\_%'"
-            );
-        }
-
-        // Keep existing staff role slugs; only the plugin capability namespace changes.
-        $landing_migrated = $wpdb->update($wpdb->posts, array('post_type' => 'mnbs_landing'), array('post_type' => 'mnbm_landing'), array('%s'), array('%s'));
-        if ($landing_migrated) update_option('mnbs_rewrite_flush_pending', '1', false);
-
-        if ($collisions) update_option('mnbs_legacy_migration_collisions', $collisions, false);
-        if ($migration_errors) {
-            update_option('mnbs_legacy_migration_errors', $migration_errors, false);
-            return; // Retry failed table operations on the next request.
-        }
-        update_option('mnbs_legacy_migration_done', '1', false);
-    }
-
     public static function activate() {
         global $wpdb;
-        self::migrate_legacy_data();
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $charset = $wpdb->get_charset_collate();
         $sessions = $wpdb->prefix . 'mnbs_sessions';
@@ -195,6 +135,43 @@ class MNBS_Installer {
         if (class_exists('MNBS_Staff')) MNBS_Staff::install();
         if (class_exists('MNBS_Sheets')) MNBS_Sheets::install();
         if (class_exists('MNBS_Security')) MNBS_Security::install();
-        update_option('mnbs_db_version', MNBS_VERSION);
+        // Mark this schema version installed only when every plugin-owned table exists.
+        // Legacy MNBM tables/options/meta are intentionally not imported.
+        $required_tables = array(
+            'mnbs_sessions',
+            'mnbs_abandoned',
+            'mnbs_expenses',
+            'mnbs_fraud_checks',
+            'mnbs_fraud_blacklist',
+            'mnbs_parcels',
+            'mnbs_sms_logs',
+            'mnbs_ads_events',
+            'mnbs_ads_spend',
+            'mnbs_landing_stats',
+            'mnbs_support_tickets',
+            'mnbs_staff_activity',
+            'mnbs_sheets_log',
+            'mnbs_security_log'
+        );
+        $missing_tables = array();
+        foreach ($required_tables as $table_suffix) {
+            $table_name = $wpdb->prefix . $table_suffix;
+            $found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table_name)));
+            if ($found !== $table_name) {
+                $missing_tables[] = $table_name;
+            }
+        }
+
+        if (empty($missing_tables) && empty($wpdb->last_error)) {
+            update_option('mnbs_db_version', MNBS_VERSION);
+            delete_option('mnbs_install_errors');
+        } else {
+            update_option('mnbs_install_errors', array(
+                'missing_tables' => $missing_tables,
+                'database_error' => (string) $wpdb->last_error,
+                'checked_at' => current_time('mysql')
+            ), false);
+            error_log('MN Business Suite: schema installation incomplete. Missing tables: ' . implode(', ', $missing_tables) . '. Database error: ' . (string) $wpdb->last_error);
+        }
     }
 }
