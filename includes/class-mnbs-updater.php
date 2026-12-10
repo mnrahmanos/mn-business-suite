@@ -51,7 +51,7 @@ class MNBS_Updater {
                 if (empty($asset['name']) || empty($asset['browser_download_url'])) continue;
                 $name = (string) $asset['name'];
                 $is_standard = ($name === $asset_name);
-                $is_versioned_mnbs = (bool) preg_match('/^MN-Business-Suite-.*\\.zip$/i', $name);
+                $is_versioned_mnbs = (bool) preg_match('/^MN-Business-Suite-.*\.zip$/i', $name);
                 if ($is_standard || $is_versioned_mnbs) {
                     $asset_url = esc_url_raw($asset['browser_download_url']);
                     break;
