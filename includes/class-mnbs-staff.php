@@ -68,9 +68,8 @@ class MNBS_Staff {
     public function role_log($id,$role,$old){$old_roles=is_array($old)?implode(',',$old):'';$this->log('role_changed','user',$id,'New role: '.$role.'; Previous roles: '.$old_roles);}
     public function order_status_log($id,$from,$to,$order){$this->log('order_status_'.$to,'order',$id,'Order status changed');}
     public function menu(){
-        add_menu_page('Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'redirect_to_front_panel'),'dashicons-store',57);
-        add_submenu_page('mnbs-staff','Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'redirect_to_front_panel'));
-        add_submenu_page('mnbs-staff','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));
+        add_submenu_page('mnbs-dashboard','Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'redirect_to_front_panel'));
+        add_submenu_page('mnbs-dashboard','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));
     }
     public function redirect_to_front_panel(){
         if(!current_user_can('mnbs_access_panel'))wp_die(esc_html__('You do not have permission.','mn-business-suite'));
