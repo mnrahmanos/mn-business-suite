@@ -1,6 +1,8 @@
 name: Build and attach WordPress update ZIP
 
 on:
+  push:
+    branches: [main]
   release:
     types: [published]
 
@@ -11,10 +13,14 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out released source
+      - name: Check out source
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
+
+      - name: Validate PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: Build installable plugin ZIP
         shell: bash
@@ -25,9 +31,19 @@ jobs:
           cp -R assets docs includes integrations dist/package/mn-business-suite/
           cd dist/package
           zip -qr ../mn-business-suite.zip mn-business-suite
+          unzip -t ../mn-business-suite.zip
           unzip -l ../mn-business-suite.zip
 
-      - name: Attach ZIP to this GitHub Release
+      - name: Save installable ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mn-business-suite-v1.0.2
+          path: dist/mn-business-suite.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach ZIP to published GitHub Release
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.event.release.tag_name }}
