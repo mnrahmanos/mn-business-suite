@@ -10,7 +10,7 @@ class MNBS_Updater {
         add_filter('plugins_api', array($this, 'plugin_information'), 20, 3);
         add_action('admin_post_mnbs_check_plugin_update', array($this, 'check_now'));
     }
-    public static function repository_url() { return (string) get_option('mnbs_update_repository_url', ''); }
+    public static function repository_url() { return (string) get_option('mnbs_update_repository_url', 'https://github.com/mnrahmanos/mn-business-suite'); }
     private function repository_parts() {
         $url = self::repository_url();
         if (!$url) return false;
