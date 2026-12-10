@@ -12,15 +12,25 @@ class MNBS_Security {
         add_action('wp_login_failed',array($this,'login_failed'),10,2);
         add_action('admin_init',array($this,'monitor_admin_actions'));
     }
-    public static function install(){global $wpdb;require_once ABSPATH.'wp-admin/includes/upgrade.php';$t=$wpdb->prefix.'mnbs_security_log';$charset=$wpdb->get_charset_collate();dbDelta("CREATE TABLE $t (
-        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-        user_id bigint(20) unsigned NOT NULL DEFAULT 0,
-        event_type varchar(40) NOT NULL,
-        details text NULL,
-        ip_hash char(64) NOT NULL DEFAULT '',
-        created_at datetime NOT NULL,
-        PRIMARY KEY  (id), KEY event_type (event_type), KEY user_id (user_id), KEY created_at (created_at)
-    ) $charset;");}
+    public static function install() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $table = $wpdb->prefix . 'mnbs_security_log';
+        $charset = $wpdb->get_charset_collate();
+        $sql = "CREATE TABLE $table (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            event_type varchar(40) NOT NULL,
+            details text NULL,
+            ip_hash char(64) NOT NULL DEFAULT '',
+            created_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY event_type (event_type),
+            KEY user_id (user_id),
+            KEY created_at (created_at)
+        ) $charset;";
+        dbDelta($sql);
+    }
     private function log($event,$details='',$user_id=0){global $wpdb;$ip=isset($_SERVER['REMOTE_ADDR'])?sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])):'';$wpdb->insert($wpdb->prefix.'mnbs_security_log',array('user_id'=>(int)$user_id,'event_type'=>sanitize_key($event),'details'=>sanitize_textarea_field($details),'ip_hash'=>$ip?hash_hmac('sha256',$ip,wp_salt('auth')):'','created_at'=>current_time('mysql')),array('%d','%s','%s','%s','%s'));}
     public function login_ok($login,$user){$this->log('login_success','WordPress user login successful.',$user instanceof WP_User?$user->ID:0);}
     public function login_failed($username,$error=''){$identifier=hash_hmac('sha256',strtolower((string)$username),wp_salt('auth'));$this->log('login_failed','Failed login attempt; account identifier hash: '.substr($identifier,0,16));}
