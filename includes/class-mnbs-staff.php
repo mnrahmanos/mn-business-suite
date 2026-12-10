@@ -67,7 +67,11 @@ class MNBS_Staff {
     public function login_log($login,$user){if(!$user instanceof WP_User)return;update_user_meta($user->ID,'mnbs_last_login',current_time('mysql'));$this->log('login','user',$user->ID,'User login',$user->ID);}
     public function role_log($id,$role,$old){$old_roles=is_array($old)?implode(',',$old):'';$this->log('role_changed','user',$id,'New role: '.$role.'; Previous roles: '.$old_roles);}
     public function order_status_log($id,$from,$to,$order){$this->log('order_status_'.$to,'order',$id,'Order status changed');}
-    public function menu(){add_submenu_page('mnbs-dashboard','Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'render_panel'));add_submenu_page('mnbs-dashboard','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));}
+    public function menu(){
+        add_menu_page('Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'render_panel'),'dashicons-store',57);
+        add_submenu_page('mnbs-staff','Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'render_panel'));
+        add_submenu_page('mnbs-staff','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));
+    }
     public function render_panel_users(){if(!current_user_can('mnbs_manage_staff'))wp_die(esc_html__('You do not have permission.','mn-business-suite'));echo '<div class="wrap"><h1>Panel Users</h1><p>Create and manage individual Seller Panel accounts and assign only the permissions each person needs.</p>'; $this->staff_tab(); echo '</div>';}
     public function register_panel_route(){add_rewrite_rule('^panel/dashboard/?$','index.php?mnbs_panel_dashboard=1','top');if(get_option('mnbs_panel_rewrite_flushed')!=='1'){flush_rewrite_rules(false);update_option('mnbs_panel_rewrite_flushed','1',false);}}
     public function panel_query_vars($vars){$vars[]='mnbs_panel_dashboard';return $vars;}
