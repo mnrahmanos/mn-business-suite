@@ -59,7 +59,7 @@ class MNBS_Staff {
         $admin=get_role('administrator'); if($admin){foreach(array('mnbs_access_panel','mnbs_manage_orders','mnbs_customer_support','mnbs_view_sales','mnbs_pack_dispatch','mnbs_view_finance','mnbs_manage_staff') as $cap)$admin->add_cap($cap);}
     }
     private function __construct(){
-        add_action('admin_menu',array($this,'menu')); add_action('admin_menu',array($this,'clean_module_menus'),9999); add_action('init',array($this,'register_panel_route')); add_filter('query_vars',array($this,'panel_query_vars')); add_action('template_redirect',array($this,'maybe_render_front_panel')); add_action('admin_post_mnbs_staff_create',array($this,'create_staff')); add_action('admin_post_mnbs_staff_assign',array($this,'assign_order')); add_action('admin_post_mnbs_staff_pack_update',array($this,'pack_update')); add_action('admin_post_mnbs_ticket_save',array($this,'ticket_save')); add_action('admin_post_mnbs_ticket_status',array($this,'ticket_status'));
+        add_action('admin_menu',array($this,'menu')); add_action('admin_menu',array($this,'clean_module_menus'),9999); add_action('load-toplevel_page_mnbs-dashboard',array($this,'maybe_redirect_suite_home')); add_action('init',array($this,'register_panel_route')); add_filter('query_vars',array($this,'panel_query_vars')); add_action('template_redirect',array($this,'maybe_render_front_panel')); add_action('admin_post_mnbs_staff_create',array($this,'create_staff')); add_action('admin_post_mnbs_staff_assign',array($this,'assign_order')); add_action('admin_post_mnbs_staff_pack_update',array($this,'pack_update')); add_action('admin_post_mnbs_ticket_save',array($this,'ticket_save')); add_action('admin_post_mnbs_ticket_status',array($this,'ticket_status'));
         add_action('wp_login',array($this,'login_log'),10,2); add_action('set_user_role',array($this,'role_log'),10,3); add_shortcode('mnbs_staff_login',array($this,'login_shortcode')); add_shortcode('mnbs_staff_panel',array($this,'panel_shortcode'));
         add_action('woocommerce_order_status_changed',array($this,'order_status_log'),10,4);
     }
@@ -80,6 +80,12 @@ class MNBS_Staff {
         if(!current_user_can('mnbs_access_panel'))wp_die(esc_html__('You do not have permission.','mn-business-suite'));
         wp_safe_redirect(home_url('/panel/dashboard/'));
         exit;
+    }
+    public function maybe_redirect_suite_home(){
+        if(current_user_can('mnbs_access_panel')){
+            wp_safe_redirect(home_url('/panel/dashboard/'));
+            exit;
+        }
     }
     public function render_panel_users(){if(!current_user_can('mnbs_manage_staff'))wp_die(esc_html__('You do not have permission.','mn-business-suite'));echo '<div class="wrap"><h1>Panel Users</h1><p>Create and manage individual Seller Panel accounts and assign only the permissions each person needs.</p>'; $this->staff_tab(); echo '</div>';}
     public function register_panel_route(){add_rewrite_rule('^panel/dashboard/?$','index.php?mnbs_panel_dashboard=1','top');if(get_option('mnbs_panel_rewrite_flushed')!=='1'){flush_rewrite_rules(false);update_option('mnbs_panel_rewrite_flushed','1',false);}}
