@@ -7,6 +7,7 @@ class MNBS_Updater {
     public static function instance() { static $i = null; if ($i === null) $i = new self(); return $i; }
     private function __construct() {
         add_filter('pre_set_site_transient_update_plugins', array($this, 'inject_update'));
+        add_filter('site_transient_update_plugins', array($this, 'inject_update'));
         add_filter('plugins_api', array($this, 'plugin_information'), 20, 3);
         add_action('admin_post_mnbs_check_plugin_update', array($this, 'check_now'));
     }
@@ -74,7 +75,9 @@ class MNBS_Updater {
         return $release;
     }
     public function inject_update($transient) {
-        if (!is_object($transient) || empty($transient->checked) || !$this->repository_parts()) return $transient;
+        if (!is_object($transient) || !$this->repository_parts()) return $transient;
+        if (!isset($transient->response) || !is_array($transient->response)) $transient->response = array();
+        if (!isset($transient->no_update) || !is_array($transient->no_update)) $transient->no_update = array();
         $release = $this->latest_release();
         if (is_wp_error($release)) return $transient;
         $plugin_file = plugin_basename(MNBS_FILE);
