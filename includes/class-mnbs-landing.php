@@ -51,7 +51,7 @@ class MNBS_Landing {
         dbDelta($sql);
     }
     public function register_type() {
-        register_post_type('mnbs_landing', array('labels'=>array('name'=>'Landing Pages','singular_name'=>'Landing Page','add_new_item'=>'Create Landing Page','edit_item'=>'Edit Landing Page'), 'public'=>true,'show_ui'=>true,'show_in_menu'=>'mnbs-staff','menu_icon'=>'dashicons-layout','supports'=>array('title','thumbnail'),'has_archive'=>false,'rewrite'=>array('slug'=>'landing')));
+        register_post_type('mnbs_landing', array('labels'=>array('name'=>'Landing Pages','singular_name'=>'Landing Page','add_new_item'=>'Create Landing Page','edit_item'=>'Edit Landing Page'), 'public'=>true,'show_ui'=>true,'show_in_menu'=>'mnbs-dashboard','menu_icon'=>'dashicons-layout','supports'=>array('title','thumbnail'),'has_archive'=>false,'rewrite'=>array('slug'=>'landing')));
     }
     public function metaboxes() { add_meta_box('mnbs_landing_content','Landing Page Builder',array($this,'builder_box'),'mnbs_landing','normal','high'); }
     public function builder_box($post) {
