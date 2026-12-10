@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate PHP syntax
         shell: bash
@@ -35,7 +35,7 @@ jobs:
           unzip -l ../mn-business-suite.zip
 
       - name: Save installable ZIP artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mn-business-suite-v1.0.2
           path: dist/mn-business-suite.zip
