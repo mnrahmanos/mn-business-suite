@@ -70,7 +70,6 @@ class MNBS_Staff {
     public function menu(){add_submenu_page('mnbs-dashboard','Seller Panel','Seller Panel','mnbs_access_panel','mnbs-staff',array($this,'render_panel'));add_submenu_page('mnbs-dashboard','Panel Users','Panel Users','mnbs_manage_staff','mnbs-panel-users',array($this,'render_panel_users'));}
     public function render_panel_users(){if(!current_user_can('mnbs_manage_staff'))wp_die(esc_html__('You do not have permission.','mn-business-suite'));echo '<div class="wrap"><h1>Panel Users</h1><p>Create and manage individual Seller Panel accounts and assign only the permissions each person needs.</p>'; $this->staff_tab(); echo '</div>';}
     public function register_panel_route(){add_rewrite_rule('^panel/dashboard/?
-    public function render_panel(){
         if(!current_user_can('mnbs_access_panel'))wp_die(esc_html__('You do not have permission.','mn-business-suite'));
         $tabs=array(
             'overview'=>array('Overview','mnbs_access_panel'),
